@@ -31,7 +31,7 @@ aws s3 cp "$BIN" "s3://$BUCKET/$KEY" --content-type application/octet-stream \
   --cache-control "public, max-age=31536000, immutable"
 
 # Last, so boards never see a version that isn't there yet.
-printf '{"name":"SEN66","version":"%s","builds":[{"chipFamily":"ESP32-C6","ota":{"path":"sen66-%s.bin","md5":"%s"}}]}\n' \
+printf '{"name":"AQ-1","version":"%s","builds":[{"chipFamily":"ESP32-C6","ota":{"path":"sen66-%s.bin","md5":"%s"}}]}\n' \
   "$VERSION" "$VERSION" "$MD5" |
   aws s3 cp - "s3://$BUCKET/sen66/manifest.json" --content-type application/json --cache-control no-cache
 

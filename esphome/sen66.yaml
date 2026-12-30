@@ -4,12 +4,12 @@
 
 esphome:
   name: sen66
-  friendly_name: SEN66
+  friendly_name: AQ-1
   # Adds the end of the board's MAC address, so every board gets its own name.
   name_add_mac_suffix: true
   project:
-    name: Szalay Balázs.SEN66  # Home Assistant shows this as manufacturer and model
-    version: "1.0.1"  # raise this for every release, then run ./publish.sh
+    name: Szalay Balázs.AQ-1  # Home Assistant shows this as manufacturer and model
+    version: "1.0.2"  # raise this for every release, then run ./publish.sh
 
 esp32:
   variant: esp32c6
