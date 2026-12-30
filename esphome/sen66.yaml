@@ -1,6 +1,6 @@
 # ESPHome version of the SEN66 sensor, for an ESP32-C6 SuperMini.
 # The wiring is in README.md.
-# Wi-Fi details and keys are in secrets.yaml, which Git ignores.
+# The key for updates is in secrets.yaml, which Git ignores.
 
 esphome:
   name: sen66
@@ -17,22 +17,22 @@ esp32:
 logger:
 
 api:
-  encryption:
-    key: !secret api_key
+  encryption: {}  # no key here: Home Assistant sets one when the board is added
 
 ota:
   - platform: esphome
-    encryption:  # uses the api key above
+    encryption:
+      key: !secret ota_key
 
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  # Open setup hotspot, named after the board. Only on while Wi-Fi can't be reached.
+  # No network here: each board is set up through its hotspot or Bluetooth, and
+  # remembers the network. The open hotspot is named after the board, and is only on
+  # while Wi-Fi isn't set up or can't be reached.
   ap: {}
 
 captive_portal:
 
-# Wi-Fi setup over Bluetooth, also only while Wi-Fi can't be reached.
+# Wi-Fi setup over Bluetooth, on at the same times as the hotspot.
 # Press BOOT on the board to allow it.
 improv_ble:
   authorizer: boot_button

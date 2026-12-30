@@ -121,9 +121,7 @@ Git ignores `esphome/secrets.yaml`, so a fresh clone needs one like this. Create
 key with `openssl rand -base64 32`.
 
 ```yaml
-wifi_ssid: "YOUR_WIFI_NAME"
-wifi_password: "YOUR_WIFI_PASSWORD"
-api_key: "YOUR_KEY"
+ota_key: "YOUR_KEY"
 ```
 
     brew install esphome
@@ -137,12 +135,14 @@ Use USB the first time. After that, you can update a board over Wi-Fi by its IP 
 
 Flash the same config to every board. Each one adds the last six characters of its MAC
 address to its name, for example `sen66-a1b2c3`, so names never clash. Rename each
-device by room in Home Assistant. All boards share the same `api_key`.
+device by room in Home Assistant. All boards share the same `ota_key`, which is only
+needed to update them over Wi-Fi.
 
-### Changing Wi-Fi without reflashing
+### Setting up Wi-Fi
 
-If a board can't reach its Wi-Fi for about 90 seconds, it offers two ways to set a new
-network. Both turn off again once it is connected.
+The firmware contains no Wi-Fi details. A new board offers two ways to choose a network,
+and so does a board that can't reach its Wi-Fi for about 90 seconds. Both turn off once
+it is connected.
 
 - **Hotspot:** join the Wi-Fi network named after the board, for example
   `sen66-a1b2c3`. The setup page should open by itself. If not, go to
@@ -154,7 +154,8 @@ network. Both turn off again once it is connected.
 ### Home Assistant and web page
 
 In Home Assistant, the board should show up under Settings > Devices & services as a
-discovered ESPHome device. Add it and enter the `api_key` from `secrets.yaml`. If you
+discovered ESPHome device. Add it, and Home Assistant gives the board its own encryption
+key. Until then, anyone on your network could add it first, so do this soon. If you
 used the Arduino version before, delete its old device from the MQTT integration.
 
 - Readings start about a minute after a restart, once the sensor has warmed up.
