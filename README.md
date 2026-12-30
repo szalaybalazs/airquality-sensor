@@ -139,6 +139,18 @@ Flash the same config to every board. Each one adds the last six characters of i
 address to its name, for example `sen66-a1b2c3`, so names never clash. Rename each
 device by room in Home Assistant. All boards share the same `api_key`.
 
+### Changing Wi-Fi without reflashing
+
+If a board can't reach its Wi-Fi for about 90 seconds, it offers two ways to set a new
+network. Both turn off again once it is connected.
+
+- **Hotspot:** join the Wi-Fi network named after the board, for example
+  `sen66-a1b2c3`. The setup page should open by itself. If not, go to
+  `http://192.168.4.1`. The hotspot has no password, so while it is on, anyone nearby
+  can change the board's Wi-Fi or upload firmware to it.
+- **Bluetooth:** open <https://www.improv-wifi.com> in Chrome or Edge, or use the Home
+  Assistant app. Press the board's BOOT button when asked to authorize.
+
 ### Home Assistant and web page
 
 In Home Assistant, the board should show up under Settings > Devices & services as a

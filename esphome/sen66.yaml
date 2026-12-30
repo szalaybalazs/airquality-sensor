@@ -27,14 +27,34 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  # Open setup hotspot, named after the board. Only on while Wi-Fi can't be reached.
+  ap: {}
+
+captive_portal:
+
+# Wi-Fi setup over Bluetooth, also only while Wi-Fi can't be reached.
+# Press BOOT on the board to allow it.
+improv_ble:
+  authorizer: boot_button
 
 web_server:
   port: 80
+  ota: false  # no firmware uploads from the network, only from the setup hotspot
 
 i2c:
   sda: GPIO20
   scl: GPIO19
   frequency: 100kHz  # the SEN66's maximum, needs the external pull-ups
+
+binary_sensor:
+  - platform: gpio
+    id: boot_button
+    internal: true
+    pin:
+      number: GPIO9
+      mode: INPUT_PULLUP
+      inverted: true
+      ignore_strapping_warning: true
 
 sensor:
   - platform: sen6x
