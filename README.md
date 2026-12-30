@@ -107,7 +107,7 @@ press RST.
 
 ## ESPHome version
 
-The config is `esphome/sen66-sensor-1.yaml`, for an ESP32-C6 SuperMini wired like this:
+The config is `esphome/sen66.yaml`, for an ESP32-C6 SuperMini wired like this:
 
 | SEN66 pin | Wire | Board | Pull-up |
 |---|---|---|---|
@@ -127,9 +127,19 @@ api_key: "YOUR_KEY"
 ```
 
     brew install esphome
-    esphome run esphome/sen66-sensor-1.yaml
+    esphome run esphome/sen66.yaml
 
-Use USB the first time. After that, `esphome run` also offers to update over Wi-Fi.
+Use USB the first time. After that, you can update a board over Wi-Fi by its IP address:
+
+    esphome run esphome/sen66.yaml --device 192.168.1.50
+
+### Several boards
+
+Flash the same config to every board. Each one adds the last six characters of its MAC
+address to its name, for example `sen66-a1b2c3`, so names never clash. Rename each
+device by room in Home Assistant. All boards share the same `api_key`.
+
+### Home Assistant and web page
 
 In Home Assistant, the board should show up under Settings > Devices & services as a
 discovered ESPHome device. Add it and enter the `api_key` from `secrets.yaml`. If you
@@ -139,5 +149,5 @@ used the Arduino version before, delete its old device from the MQTT integration
 - Update interval, temperature offset and altitude work as described under
   [Settings](#settings). The board stores them itself, and the interval also applies
   to the web page.
-- The web page is at `http://sen66-sensor-1.local`. It has no password, and anyone on
+- The web page is at the board's name, for example `http://sen66-a1b2c3.local`. It has no password, and anyone on
   your network can change the settings there.
