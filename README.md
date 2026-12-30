@@ -5,8 +5,8 @@ ESP32-C6 SuperMini or a NodeMCU (ESP8266).
 
 There are two versions of the firmware, for different boards:
 
-- **ESPHome**, in `esphome/`, for the ESP32-C6 SuperMini: Home Assistant without an MQTT broker, and updates over
-  Wi-Fi. No deep sleep. See [ESPHome version](#esphome-version).
+- **ESPHome**, in `esphome/`, for the ESP32-C6 SuperMini: Home Assistant without an MQTT broker, and updates from
+  a website. No deep sleep. See [ESPHome version](#esphome-version).
 - **Arduino**, in `sen66_webserver/`, for the NodeMCU: custom web page, MQTT and optional deep sleep.
   The wiring, build, Home Assistant and deep sleep sections below are about this one.
 
@@ -117,26 +117,18 @@ The config is `esphome/sen66.yaml`, for an ESP32-C6 SuperMini wired like this:
 | 4 SCL | yellow | 19 | 1 kΩ to 3V3 |
 | 5, 6 | | leave open | |
 
-Git ignores `esphome/secrets.yaml`, so a fresh clone needs one like this. Create the
-key with `openssl rand -base64 32`.
-
-```yaml
-ota_key: "YOUR_KEY"
-```
+Flash a new board over USB:
 
     brew install esphome
     esphome run esphome/sen66.yaml
 
-Use USB the first time. After that, you can update a board over Wi-Fi by its IP address:
-
-    esphome run esphome/sen66.yaml --device 192.168.1.50
+After that it updates itself, see [Updates](#updates).
 
 ### Several boards
 
 Flash the same config to every board. Each one adds the last six characters of its MAC
 address to its name, for example `sen66-a1b2c3`, so names never clash. Rename each
-device by room in Home Assistant. All boards share the same `ota_key`, which is only
-needed to update them over Wi-Fi.
+device by room in Home Assistant.
 
 ### Setting up Wi-Fi
 
@@ -164,3 +156,26 @@ used the Arduino version before, delete its old device from the MQTT integration
   to the web page.
 - The web page is at the board's name, for example `http://sen66-a1b2c3.local`. It has no password, and anyone on
   your network can change the settings there.
+
+### Updates
+
+Boards look for a new version at <https://ota.sensors.szalay.me/sen66/manifest.json> at
+startup and every 6 hours. Home Assistant then shows an update for each board, and
+installs it when you press Install. The web page has an install button too.
+
+To publish a version:
+
+1. Raise `version` in `esphome/sen66.yaml`.
+2. Try it on a board over USB with `esphome run esphome/sen66.yaml`. A version that can't
+   connect or download can only be replaced over USB or the setup hotspot.
+3. Run `AWS_PROFILE=personal ./publish.sh`.
+
+The firmware is public, so never put passwords or keys in `esphome/sen66.yaml`.
+
+The site is a private S3 bucket behind CloudFront, described in `hosting/ota-site.yaml`.
+It was created with:
+
+    AWS_PROFILE=personal aws cloudformation deploy --region us-east-1 \
+      --stack-name sensor-ota --template-file hosting/ota-site.yaml \
+      --parameter-overrides DomainName=ota.sensors.szalay.me \
+      BucketName=szalay-sensor-ota HostedZoneId=<zone id of szalay.me>

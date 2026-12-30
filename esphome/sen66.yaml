@@ -1,12 +1,15 @@
 # ESPHome version of the SEN66 sensor, for an ESP32-C6 SuperMini.
 # The wiring is in README.md.
-# The key for updates is in secrets.yaml, which Git ignores.
+# The built firmware is public, so never put passwords or keys in this file.
 
 esphome:
   name: sen66
   friendly_name: SEN66
   # Adds the end of the board's MAC address, so every board gets its own name.
   name_add_mac_suffix: true
+  project:
+    name: szalay.sen66
+    version: "1.0.0"  # raise this for every release, then run ./publish.sh
 
 esp32:
   variant: esp32c6
@@ -19,10 +22,19 @@ logger:
 api:
   encryption: {}  # no key here: Home Assistant sets one when the board is added
 
+# Boards look for a new version at startup and every 6 hours. Home Assistant shows it,
+# and it is installed from there.
+http_request:
+  timeout: 10s
+  watchdog_timeout: 15s
+
 ota:
-  - platform: esphome
-    encryption:
-      key: !secret ota_key
+  - platform: http_request
+
+update:
+  - platform: http_request
+    name: Firmware
+    source: https://ota.sensors.szalay.me/sen66/manifest.json
 
 wifi:
   # No network here: each board is set up through its hotspot or Bluetooth, and
